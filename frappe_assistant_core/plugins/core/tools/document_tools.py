@@ -18,6 +18,8 @@ import json
 from typing import Any, Dict, List
 
 import frappe
+
+from frappe_assistant_core.utils.permissions import permitted_count
 from frappe import _
 
 
@@ -237,7 +239,7 @@ class DocumentTools:
 
             # Get total count first to debug
             try:
-                total_count = frappe.db.count(doctype, filters or {})
+                total_count = permitted_count(doctype, filters or {})
             except Exception as e:
                 return {"success": False, "error": f"Error counting documents: {str(e)}"}
 
@@ -263,7 +265,7 @@ class DocumentTools:
 
             # Attempt 1: Full query as intended
             try:
-                documents = frappe.get_all(
+                documents = frappe.get_list(
                     doctype,
                     filters=filters or {},
                     fields=safe_fields,
@@ -275,7 +277,7 @@ class DocumentTools:
 
                 # Attempt 2: Try with just name field
                 try:
-                    documents = frappe.get_all(
+                    documents = frappe.get_list(
                         doctype, filters=filters or {}, fields=["name"], limit=limit, order_by="name desc"
                     )
                     safe_fields = ["name"]  # Update to reflect what worked
@@ -284,7 +286,7 @@ class DocumentTools:
 
                     # Attempt 3: Try with no filters
                     try:
-                        documents = frappe.get_all(
+                        documents = frappe.get_list(
                             doctype, fields=["name"], limit=limit, order_by="name desc"
                         )
                         safe_fields = ["name"]

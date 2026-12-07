@@ -647,7 +647,7 @@ class ReportTools:
 
                     # Try to find similar names to suggest
                     try:
-                        similar = frappe.get_all(
+                        similar = frappe.get_list(
                             doctype, filters={"name": ["like", f"%{filter_value}%"]}, fields=["name"], limit=3
                         )
                         if similar:
@@ -656,7 +656,7 @@ class ReportTools:
                             )
                         else:
                             # If no similar matches, show first few valid options
-                            valid_options = frappe.get_all(doctype, fields=["name"], limit=5)
+                            valid_options = frappe.get_list(doctype, fields=["name"], limit=5)
                             if valid_options:
                                 suggestions.append(
                                     f"Valid {doctype} names include: {', '.join([v.name for v in valid_options])}"

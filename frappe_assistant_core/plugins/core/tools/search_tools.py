@@ -109,7 +109,7 @@ class SearchTools:
                         continue
 
                     # Simple search using name field
-                    doctype_results = frappe.get_all(
+                    doctype_results = frappe.get_list(
                         doctype,
                         filters={"name": ["like", f"%{query}%"]},
                         fields=["name"],
@@ -180,7 +180,7 @@ class SearchTools:
                 filters.append([doctype, field, "like", f"%{query}%"])
 
             # Execute search
-            results = frappe.get_all(
+            results = frappe.get_list(
                 doctype,
                 or_filters=filters,
                 fields=["name"] + search_fields,

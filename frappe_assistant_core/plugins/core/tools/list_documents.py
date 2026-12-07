@@ -22,6 +22,8 @@ Lists and searches Frappe documents with filtering capabilities.
 from typing import Any, Dict, List
 
 import frappe
+
+from frappe_assistant_core.utils.permissions import permitted_count
 from frappe import _
 
 from frappe_assistant_core.core.base_tool import BaseTool
@@ -135,7 +137,7 @@ class DocumentList(BaseTool):
                 fields = filtered_fields
 
             # Get documents with proper permission checking
-            documents = frappe.get_all(
+            documents = frappe.get_list(
                 doctype,
                 filters=filters,
                 fields=fields,
@@ -151,7 +153,7 @@ class DocumentList(BaseTool):
                 filtered_documents.append(filtered_doc)
 
             # Get total count for pagination info
-            total_count = frappe.db.count(doctype, filters)
+            total_count = permitted_count(doctype, filters)
 
             result = {
                 "success": True,

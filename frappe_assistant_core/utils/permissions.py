@@ -127,3 +127,13 @@ def get_prompt_permission_query_conditions(user=None):
         """)
 
     return "(" + " OR ".join(conditions) + ")"
+
+
+def permitted_count(doctype, filters=None):
+    """Count only the records the session user may read (role rules, User Permissions, sharing).
+
+    frappe.db.count ignores permissions, so a user limited to one company would see every company's total.
+    """
+    import frappe
+
+    return frappe.get_list(doctype, filters=filters or {}, fields=["count(name) as total"])[0].total
